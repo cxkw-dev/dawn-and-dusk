@@ -7,6 +7,7 @@ These instructions are for maintaining the system. To use it in an app, start wi
 ```
 ds/                        the design system source: the only place to edit styles and behaviour
   tokens.css               every --dd-* token, dawn and dusk
+  tool-palette.mjs         app colours, diff backgrounds, terminal ANSI colours and contrast checks
   fonts.css, base.css      webfonts; page, typography and helper classes
   components/*.css         one file per component (.dd-<name>, __part, --variant)
   behaviors/*.js           opt-in behaviour via data-dd-* attributes (plain scripts, no dependencies)
@@ -24,8 +25,8 @@ scripts/
   ds-source.mjs            what the build scripts share: the stylesheet sources in order, token blocks, release URLs
   fetch-icons.mjs          regenerates the icon sprite from Iconify
   install-skill.mjs        installs the skill into one project
-  build-orca-theme.mjs     generates the Orca theme plugin (ports/orca/) from ds/tokens.css
-ports/orca/                the Orca app theme plugin: dawn (light) and dusk (dark) themes and terminal palettes (generated)
+  tool-themes.mjs          converts the shared app palette into each host's format for the docs and downloads
+  build-themes.mjs         writes the generated imports to tools/codex, tools/claude-code and tools/iterm2
 tests/                     behaviour tests in headless Chrome, one file per component (runner and harness in lib/)
 tools/picker/              the option picker the system was designed with (not part of the system)
 .github/workflows/         deploy: builds the docs, checks the committed generated files match, publishes to Pages;
@@ -42,7 +43,7 @@ npm install
 npm run dev          # builds the system, then serves the docs at http://localhost:4321/dawn-and-dusk/
 npm run build        # builds the system, the static docs (dist/) and the skill's markup references
 npm run build:ds     # rebuilds release/, the entry points and the skill's assets and references only
-npm run build:orca   # rebuilds the Orca theme plugin in ports/orca/ only
+npm run build:themes # rebuilds the app and terminal themes in tools/
 npm run preview      # serves the built docs from dist/
 npm test             # every behaviour test, in headless Chrome, against the running dev server
 npm test -- menu tabs    # only the test files whose names contain "menu" or "tabs"
@@ -62,9 +63,12 @@ The tests look for Chrome at its macOS path; set `CHROME=/path/to/chrome` elsewh
 4. Run `npm run build` and commit the regenerated `release/` and `skill/` files with your change. The deploy workflow
    rebuilds on every push to main and stops before publishing if any committed generated file differs from its output.
 
-**Changing a token:** edit `ds/tokens.css`. The foundations pages and `references/tokens.md` read it directly. The Orca
-theme in `ports/orca/` is generated from it too, so `npm run build` updates it; see [ports/orca](ports/orca/README.md).
+**Changing a token:** edit `ds/tokens.css`. The foundations pages and `references/tokens.md` read it directly.
 
+**Changing app colours:** edit `ds/tool-palette.mjs` for the roles that need dedicated colours or mixes. The
+build checks foreground contrast against the terminal background and text on diff and selection fills. ANSI
+black on Dusk and bright white on Dawn are reserved for explicit black and white pairs. Run `npm run build`
+and check both modes on the App themes page. Commit the regenerated files under `tools/` with your changes.
 
 ## Consumer package and releases
 

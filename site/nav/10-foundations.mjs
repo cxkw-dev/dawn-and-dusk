@@ -3,6 +3,7 @@ export default { group: 'Foundations', order: 10, section: 'foundations', items:
   { title: 'Introduction', href: '', group: 'Overview' },
   { title: 'Getting started', href: 'getting-started', group: 'Overview' },
   { title: 'Colors', href: 'foundations/colors', group: 'Colour & type' },
+  { title: 'App themes', href: 'foundations/themes', group: 'Colour & type' },
   { title: 'Typography', href: 'foundations/typography', group: 'Colour & type' },
   { title: 'Spacing & layout', href: 'foundations/spacing', group: 'Space & shape' },
   { title: 'Radius & depth', href: 'foundations/depth', group: 'Space & shape' },

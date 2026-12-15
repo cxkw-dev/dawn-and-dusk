@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>name</key><string>Dusk</string>
+<key>settings</key><array>
+<dict>
+<key>settings</key><dict>
+<key>background</key><string>#1c1916</string>
+<key>foreground</key><string>#ece7df</string>
+<key>selection</key><string>#8b5422</string>
+<key>caret</key><string>#ff922f</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>comment</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#a59e94</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>keyword, storage</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#c18991</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>entity.name.tag</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#e58770</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>entity.name.function, support.function</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#91aec6</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>entity.name.type, support.type</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#83c6bd</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>constant, variable.language</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#ff922f</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>string</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#a0bb80</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>entity.other.attribute-name</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#f1c36c</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>markup.inserted</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#a0bb80</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>markup.deleted, invalid</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#e58770</string>
+</dict>
+</dict>
+<dict>
+<key>scope</key><string>markup.changed</string>
+<key>settings</key><dict>
+<key>foreground</key><string>#f1c36c</string>
+</dict>
+</dict>
+</array>
+</dict>
+</plist>

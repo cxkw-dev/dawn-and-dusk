@@ -15,14 +15,14 @@
   },
   "scripts": {
     "dev": "node scripts/build-ds.mjs && astro dev",
-    "build": "node scripts/build-ds.mjs && node scripts/build-orca-theme.mjs && node scripts/build-package.mjs && astro build && node scripts/build-skill-examples.mjs",
+    "build": "node scripts/build-ds.mjs && node scripts/build-themes.mjs && node scripts/build-package.mjs && astro build && node scripts/build-skill-examples.mjs",
+    "build:themes": "node scripts/build-themes.mjs",
     "build:ds": "node scripts/build-ds.mjs",
     "preview": "astro preview",
     "test": "node tests/run.mjs",
     "skill:install": "node scripts/install-skill.mjs",
     "build:package": "node scripts/build-ds.mjs && node scripts/build-package.mjs",
-    "test:package": "node tests/package-smoke.mjs",
-    "build:orca": "node scripts/build-orca-theme.mjs"
+    "test:package": "node tests/package-smoke.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

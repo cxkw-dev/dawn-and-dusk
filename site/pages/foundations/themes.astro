@@ -1,0 +1,133 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { i } from '../../lib/icon';
+import { base } from '../../lib/nav';
+import { ansiNames, contrastRatio } from '../../../ds/tool-palette.mjs';
+import { themes } from '../../lib/tool-themes';
+
+const downloads = [
+  { app: 'Codex desktop', path: 'codex', ext: 'txt' },
+  { app: 'Claude Code', path: 'claude-code', ext: 'json' },
+  { app: 'iTerm2', path: 'iterm2', ext: 'itermcolors' },
+  { app: 'Codex CLI', path: 'codex', ext: 'tmTheme' },
+];
+const roles = [
+  ['Background', 'bg'], ['Text', 'text'], ['Muted', 'muted'], ['Accent', 'accent'], ['Selection', 'selection'],
+  ['Added', 'green'], ['Removed', 'red'], ['Warning', 'yellow'], ['Function', 'blue'], ['Skill', 'magenta'],
+  ['Plan mode', 'cyan'], ['Added line', 'added'], ['Removed line', 'removed'],
+] as const;
+---
+<Docs title="App themes" group="Foundations" lead="Take dawn and dusk into Codex, Claude Code and iTerm2. Compare the same edit in both lights, then pick a theme for each app.">
+  <div class="pair">
+    {themes.map(({ palette: p }) => (
+      <section class="sample" data-theme={p.name} aria-label={p.label}>
+        <div class="caption">
+          <strong class="dd-h3"><Fragment set:html={i(p.mode === 'light' ? 'sun' : 'moon')} />{p.name}</strong>
+          <span class="dd-mono dd-muted" title="Text contrast against the background">{contrastRatio(p.text, p.bg).toFixed(1)}:1</span>
+        </div>
+        <div class="session dd-mono">
+          <div><b style={{ color: p.accent }}>❯</b> <span style={{ color: p.blue }}>git</span> diff <span style={{ color: p.cyan }}>--</span> theme.ts</div>
+          <div class="dd-muted">@@ -3,1 +3,1 @@</div>
+          <div class="line" style={{ background: p.removed }}>− const mode = <span style={{ background: p.removedWord }}>'dark'</span></div>
+          <div class="line" style={{ background: p.added }}>+ const mode = <span style={{ background: p.addedWord }}>'system'</span></div>
+          <div class="result"><span style={{ color: p.green }}>✓ 12 passed</span> <span style={{ color: p.yellow }}>1 skipped</span></div>
+          <div><span style={{ color: p.magenta }}>main</span> <b style={{ color: p.accent }}>❯</b> <span style={{ background: p.selection }}>npm test</span><span class="cursor" style={{ background: p.accent }}></span></div>
+        </div>
+        <div class="chips" role="group" aria-label={p.label + ' ANSI colours'}>
+          {p.ansi.map((hex, index) => {
+            const label = (index >= 8 ? 'Bright ' : '') + ansiNames[index % 8];
+            return <button type="button" style={{ background: hex, color: contrastRatio(hex, p.bg) > 4.5 ? p.bg : p.text }}
+              data-dd-copy={hex} data-dd-tooltip={`${label} · ${hex}`} aria-label={`Copy ${p.label} ${label} ${hex}`}>
+              <Fragment set:html={i('check')} />
+            </button>;
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+  <p class="dd-small dd-muted">The ratios compare body text with the terminal background. Pick a swatch to copy its hex value. The top row shows the eight standard ANSI colours and the second shows their bright variants.</p>
+
+  <h2 id="downloads">Get the themes</h2>
+  <div class="downloads">
+    {downloads.map(({ app, path, ext }) => (
+      <div class="tool">
+        <strong>{app}</strong>
+        {themes.map(({ palette: p, files }) => {
+          const file = path + '/' + (ext === 'itermcolors' ? p.label : p.name) + '.' + ext;
+          return ext === 'txt' ? (
+            <button class="dd-btn" type="button" data-dd-copy={files[file]} aria-label={`Copy ${p.label} for ${app}`}>
+              <Fragment set:html={i('copy')} /><span>Copy {p.label}</span><span class="done">Copied</span>
+            </button>
+          ) : (
+            <a class="dd-btn" download href={`${base}/themes/${file}`} aria-label={`Download ${p.label} for ${app}`}>
+              <Fragment set:html={i('download')} />{p.label}
+            </a>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+
+  <h2 id="setup">Set up each app</h2>
+  <h3 id="desktop">Codex desktop</h3>
+  <p>In <a href="https://learn.chatgpt.com/docs/reference/settings#appearance">Settings → Appearance</a>, import Dawn under Light theme and Dusk under Dark theme. Choose System to switch with your OS. The imports request Figtree and DM Mono. If copying is blocked, open the text for <a href={`${base}/themes/codex/dawn.txt`}>Dawn</a> or <a href={`${base}/themes/codex/dusk.txt`}>Dusk</a> and copy the whole line.</p>
+  <h3 id="terminal">iTerm2</h3>
+  <p>In Settings → Profiles → Colors, open <a href="https://iterm2.com/documentation-preferences-profiles-colors.html">Color Presets</a>, choose Import and select the <code>.itermcolors</code> files. Pick the preset for your profile. Match the terminal background to the theme you use in each CLI.</p>
+  <h3 id="claude">Claude Code</h3>
+  <p>Save the JSON files in <code>~/.claude/themes/</code> and pick Dawn or Dusk with <a href="https://code.claude.com/docs/en/terminal-config#create-a-custom-theme">/theme</a>. Restart once if you just created that directory. These files are for Claude Code. <a href="https://support.claude.com/en/articles/8887527-customizing-your-appearance-settings">Claude Desktop</a> offers Light, Dark and Match System.</p>
+  <h3 id="cli">Codex CLI</h3>
+  <p>Save the <code>.tmTheme</code> files in <code>~/.codex/themes/</code> (or <code>$CODEX_HOME/themes/</code>), then choose <code>dawn</code> or <code>dusk</code> in <code>/theme</code> for syntax highlighting.</p>
+
+  <h2 id="palette">App colours</h2>
+  <p>Sunset orange marks the cursor and prompt. Olive and clay distinguish additions from removals. Codex uses those colours for text, while Claude Code uses softer fills behind each line. Select a value to copy it.</p>
+  <table class="roles">
+    <thead><tr><th scope="col">Role</th>{themes.map(({ palette: p }) => <th scope="col">{p.label}</th>)}</tr></thead>
+    <tbody>
+      {roles.map(([label, key]) => (
+        <tr>
+          <th scope="row">{label}</th>
+          {themes.map(({ palette: p }) => (
+            <td><button type="button" data-dd-copy={p[key]} aria-label={`Copy ${p.label} ${label} ${p[key]}`}>
+              <span style={{ background: p[key] }}></span>{p[key]}
+            </button></td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Docs>
+
+<style>
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--dd-r-lg); overflow: hidden;
+    margin-bottom: var(--dd-space-3); outline: 1px solid var(--dd-wash-strong); outline-offset: -1px; }
+  .sample { padding: clamp(18px, 3.4cqi, 35px); background: var(--dd-bg); color: var(--dd-text); }
+  .caption, .caption strong { display: flex; align-items: center; gap: var(--dd-space-2); }
+  .caption { justify-content: space-between; font-size: var(--dd-fs-sm); }
+  .caption :global(svg) { color: var(--dd-primary); }
+  .session { font-size: clamp(13px, 1.75cqi, 16px); line-height: 1.8; margin-block: var(--dd-space-6); }
+  .line { margin-inline: -0.6em; padding-inline: 0.6em; white-space: pre-wrap; }
+  .result { margin-top: var(--dd-space-3); display: flex; gap: 1.5ch; }
+  .cursor { display: inline-block; width: 0.55em; height: 1.1em; vertical-align: -0.16em; }
+  .chips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .chips button { cursor: pointer; border: none; box-shadow: inset 0 0 0 1px var(--dd-wash-strong); border-radius: var(--dd-r-ctl); padding: 0; height: 32px; }
+  .chips button:focus-visible { outline: 2px solid var(--dd-text); outline-offset: 1px; }
+  .chips button:not([data-copied]) :global(svg), .tool button:not([data-copied]) .done, .tool button[data-copied] span:not(.done) { display: none; }
+  .tool { display: grid; grid-template-columns: 1fr repeat(2, 9rem); align-items: center; gap: var(--dd-space-2); padding-block: var(--dd-space-2); }
+  .tool + .tool { border-top: 1px solid var(--dd-wash-strong); }
+  .tool strong { font-weight: 650; }
+  .roles { width: 100%; text-align: left; border-collapse: collapse; font-size: var(--dd-fs-sm); }
+  .roles th { padding-block: var(--dd-space-2); font-weight: 650; }
+  .roles tbody tr { border-top: 1px solid var(--dd-wash-strong); }
+  .roles button { display: flex; align-items: center; gap: var(--dd-space-1); border: 0; cursor: pointer;
+    font: inherit; font-family: var(--dd-font-mono); padding: var(--dd-space-1); margin-left: -5px; border-radius: var(--dd-r-ctl); background: transparent; color: inherit; }
+  .roles button:hover, .roles button[data-copied] { background: var(--dd-wash); }
+  .roles button span { width: 1.5em; height: 1.5em; border-radius: var(--dd-r-ctl); box-shadow: inset 0 0 0 1px var(--dd-wash-strong); }
+  .roles button[data-copied] span { box-shadow: 0 0 0 2px var(--dd-text); }
+  @container doc-content (width < 650px) { .pair { grid-template-columns: 1fr; } }
+  @container doc-content (width < 510px) {
+    .roles { font-size: 13px; }
+    .tool { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: var(--dd-space-3); }
+    .tool strong { grid-column: 1 / -1; }
+    .tool .dd-btn { padding-inline: var(--dd-space-1); }
+  }
+</style>

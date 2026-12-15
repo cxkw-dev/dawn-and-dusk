@@ -82,6 +82,12 @@ The CSS works on its own. Use `auto` for HTML-owned interactions; keep it out of
 - `dusk:` and `dawn:` follow the nearest `data-theme` (so a dusk section in a dawn page gets `dusk:`), or the OS when none is set. `dark:` is an alias of `dusk:`.
 - Requires Tailwind CSS v4. Use `tailwind.css` instead of `styles.css`, not with it.
 
+## App and terminal themes
+
+Compare [Dawn and Dusk](https://cxkw-dev.github.io/dawn-and-dusk/foundations/themes/) or get the files directly
+for [Codex desktop and CLI](tools/codex/README.md), [Claude Code](tools/claude-code/README.md) and
+[iTerm2](tools/iterm2/README.md). Match your CLI theme to your terminal background.
+
 ## Start from a working page
 
 | Starter | Start it |
@@ -99,11 +105,6 @@ The app starters require Node.js 22.12+ or 24+. Each includes a working form, ic
 - **Tokens only:** import `dawn-and-dusk/tokens.css`.
 - **Global styles:** the full stylesheet includes a page reset and a 17px root font size.
 - **Agent skill:** optional, installed per project. [Set up an agent](https://cxkw-dev.github.io/dawn-and-dusk/skill/).
-
-## Orca theme
-
-dawn & dusk is also a theme for the Orca app: dawn in light mode, dusk in dark, with matching terminal and code colours.
-It lives in [`ports/orca/`](ports/orca/README.md), which explains how to install it and turn it on.
 
 ## Contributing and license
 
