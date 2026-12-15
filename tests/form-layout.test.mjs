@@ -65,6 +65,12 @@ test('Cancel (reset) restores values and clears every error', async ({ open, ass
   await retype(page, '#fc-4', '0');
   await page.click('#fc-form button[type="submit"]');
   assert.equal(await page.count('#fc-form [aria-invalid="true"]'), 2);
+  await page.get(() => {
+    const form = document.getElementById('fc-form');
+    form.addEventListener('reset', (e) => e.preventDefault(), { once: true });
+    form.reset();
+  });
+  assert.equal(await page.count('#fc-form .dd-field__error'), 2, 'a canceled reset keeps the errors');
   await page.click('#fc-form button[type="reset"]');
   assert.equal(await page.count('#fc-form [aria-invalid="true"]'), 0);
   assert.equal(await page.count('#fc-form .dd-field__error'), 0);

@@ -52,6 +52,18 @@
     const values = [...slider.querySelectorAll('.dd-slider__input')].map((el) => Number(el.value));
     slider.dispatchEvent(new CustomEvent('dd:change', { bubbles: true, detail: { value: values.length > 1 ? values : values[0], input } }));
   });
+  // Reset changes the native thumbs silently. Refresh each rail once, after both thumbs have settled.
+  document.addEventListener('reset', (e) => {
+    if (!(e.target instanceof HTMLFormElement)) return;
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      const sliders = new Set();
+      for (const el of e.target.elements) {
+        if (el.matches('.dd-slider__input')) sliders.add(el.closest('.dd-slider'));
+      }
+      sliders.forEach((slider) => { if (slider) sync(slider); });
+    });
+  });
   const init = () => document.querySelectorAll('.dd-slider').forEach((s) => sync(s));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

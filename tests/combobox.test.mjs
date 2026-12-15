@@ -273,3 +273,30 @@ test('single: emptying the field and leaving it puts the chosen label back (Esc 
   assert.deepEqual(await state(), ['billing-worker', ['billing-worker']], 'click away');
   assert.deepEqual(await events(page), [], 'the value never changed');
 });
+
+test('readonly protects choices from Escape, Backspace and chip buttons', async ({ open, assert }) => {
+  const page = await open('components/combobox');
+  await outside(page);
+  await listen(page);
+  await page.get(() => { for (const id of ['cbx-1', 'cbm-1']) document.getElementById(id).readOnly = true; });
+  await page.focus('#cbx-1');
+  await page.press('Escape');
+  assert.equal(await page.get(() => document.querySelector('#cbx-1').value), 'billing-worker');
+  await page.focus('#cbm-1');
+  await page.press('Backspace');
+  await page.click('.dd-combobox__chip[data-value="billing"] button');
+  assert.equal(await page.count('.dd-input:has(#cbm-1) .dd-combobox__chip'), 3);
+  assert.deepEqual(await events(page), []);
+});
+
+test('composing text does not choose a match, and a disabled exact match cannot replace the choice on blur', async ({ open, assert }) => {
+  const page = await open('components/combobox');
+  await listen(page);
+  await retype(page, '#cbx-1', 'edge-cache');
+  await page.get(() => document.querySelector('#cbx-1').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, isComposing: true })));
+  assert.equal(await page.attr('#cbx-1', 'aria-expanded'), 'true');
+  await page.get(() => document.querySelector('#cbx-1-list [data-value="edge-cache"]').setAttribute('aria-disabled', 'true'));
+  await page.press('Tab');
+  assert.equal(await page.get(() => document.querySelector('#cbx-1').value), 'billing-worker');
+  assert.deepEqual(await events(page), []);
+});

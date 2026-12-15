@@ -376,6 +376,8 @@ Invalid: the text matches no team; open the list and pick one. Disabled: the fie
 
 ## Behaviour
 
+Resetting the form restores the original selections, chips and hidden value without firing change events. Set `readonly` on the input to keep the current choices while still allowing focus.
+
 Add `data-dd-combobox` (or `="multi"`) to the wrapper and `role="combobox"` to the input. The script keeps `aria-expanded` and `aria-activedescendant` on the input, writes the values into an optional hidden input (comma-separated) and fires `change` on it, and fires a bubbling `dd-combobox` event with `{ value, values, option }` (plus `created: true` for a new value). Options may carry `data-keywords` to match on more than their label; `data-dd-combobox-create` on the wrapper allows new values.
 
 | class / attribute | what it does |

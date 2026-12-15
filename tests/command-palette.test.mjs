@@ -226,3 +226,13 @@ test('a row that opens a dialog: when the dialog closes, focus goes back to what
   await page.sleep(100);
   assert.equal(await page.active(), '#cp-start', 'and stays there');
 });
+
+test('confirming a composition leaves the command pending', async ({ open, assert }) => {
+  const page = await open('components/command-palette');
+  await listen(page);
+  await page.click(opener);
+  await page.type('auth');
+  await page.get(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, isComposing: true })));
+  assert.equal((await state(page, live)).open, true);
+  assert.deepEqual(await cmds(page), []);
+});

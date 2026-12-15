@@ -102,6 +102,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.defaultPrevented) return;
     // ⌘K / Ctrl+K
     if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
       const d = palette();

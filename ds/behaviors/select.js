@@ -21,19 +21,21 @@
   const openRoots = () => [...document.querySelectorAll('[data-dd-select]')].filter((r) => r.classList.contains('is-open') || r.querySelector('[role="listbox"]:not([hidden])'));
   const labelOf = (opt) => (opt.dataset.label || opt.querySelector('.dd-listbox__label')?.textContent || opt.textContent).trim();
 
-  const setActive = (list, opt) => {
+  const setActive = (list, opt, scroll = true) => {
     list.querySelectorAll('[role="option"].is-active').forEach((o) => o.classList.remove('is-active'));
     if (!opt) { list.removeAttribute('aria-activedescendant'); return; }
     if (!opt.id) opt.id = `dd-option-${++uid}`;
     opt.classList.add('is-active');
     list.setAttribute('aria-activedescendant', opt.id);
-    opt.scrollIntoView({ block: 'nearest' });
+    if (scroll) opt.scrollIntoView({ block: 'nearest' });
   };
 
   const close = (root, refocus = true) => {
     const { btn, list } = parts(root);
     if (!list || list.hidden) return;
     list.hidden = true;
+    typeahead.delete(root);
+    setActive(list, null);
     btn.setAttribute('aria-expanded', 'false');
     root.classList.remove('is-open');
     if (refocus) btn.focus();
@@ -41,7 +43,7 @@
 
   const open = (root, which) => {
     const { btn, list } = parts(root);
-    if (!btn || !list || btn.disabled) return;
+    if (!btn || !list || btn.matches(':disabled')) return;
     openRoots().forEach((r) => r !== root && close(r, false));
     if (!list.id) list.id = `dd-listbox-${++uid}`;
     btn.setAttribute('aria-controls', list.id);
@@ -49,24 +51,56 @@
     btn.setAttribute('aria-expanded', 'true');
     root.classList.add('is-open');
     const opts = options(list);
-    const selected = list.querySelector('[role="option"][aria-selected="true"]');
+    const selected = opts.find((o) => o.getAttribute('aria-selected') === 'true');
     setActive(list, which === 'last' ? opts.at(-1) : which === 'first' ? opts[0] : selected || opts[0]);
     list.focus({ preventScroll: true });
   };
 
   const valueOf = (opt) => opt.dataset.value ?? labelOf(opt);
+  const output = (btn) => btn.querySelector('[data-dd-select-value]') || btn.querySelector('.dd-input__control');
+  const selectedOptions = (list) => [...list.querySelectorAll('[role="option"][aria-selected="true"]')];
+  // A hidden input's value also changes its default. Keep the original value and trigger content before the
+  // first edit, including custom icons and placeholders that can't be inferred from the options.
+  const defaults = new WeakMap();
+  document.addEventListener('reset', (e) => {
+    if (e.defaultPrevented || !(e.target instanceof HTMLFormElement)) return;
+    for (const btn of e.target.elements) {
+      if (!btn.matches('[aria-haspopup="listbox"]')) continue;
+      const root = btn.closest('[data-dd-select]');
+      if (!root) continue;
+      close(root, false);
+      const saved = defaults.get(root);
+      if (!saved) continue;
+      const { list } = parts(root);
+      list.querySelectorAll('[role="option"]').forEach((o) => o.setAttribute('aria-selected', String(saved.selected.has(valueOf(o)))));
+      const out = output(btn);
+      if (out && saved.content) {
+        out.replaceChildren(...saved.content);
+        out.classList.toggle('dd-select__placeholder', saved.placeholder);
+      }
+      const hidden = root.querySelector('input[type="hidden"]');
+      if (hidden && saved.value !== undefined) hidden.value = saved.value;
+      defaults.delete(root);
+    }
+  });
+
   const choose = (root, opt) => {
     const { btn, list } = parts(root);
-    if (!opt || opt.getAttribute('aria-disabled') === 'true') return;
+    if (!opt || opt.hidden || opt.getAttribute('aria-disabled') === 'true' || btn.matches(':disabled')) return;
+    const out = output(btn);
+    const hidden = root.querySelector('input[type="hidden"]');
+    if (btn.form && !defaults.has(root)) defaults.set(root, {
+      selected: new Set(selectedOptions(list).map(valueOf)), value: hidden?.value,
+      content: out && [...out.childNodes], placeholder: out?.classList.contains('dd-select__placeholder'),
+    });
     const multi = list.getAttribute('aria-multiselectable') === 'true';
     const selected = multi ? opt.getAttribute('aria-selected') !== 'true' : true;
-    if (!multi) list.querySelectorAll('[role="option"][aria-selected="true"]').forEach((o) => o.setAttribute('aria-selected', 'false'));
+    if (!multi) selectedOptions(list).forEach((o) => o.setAttribute('aria-selected', 'false'));
     opt.setAttribute('aria-selected', String(selected));
-    const chosen = [...list.querySelectorAll('[role="option"][aria-selected="true"]')];
+    const chosen = selectedOptions(list);
     const value = valueOf(opt);
     const label = labelOf(opt);
     const values = chosen.map(valueOf);
-    const out = btn.querySelector('[data-dd-select-value]') || btn.querySelector('.dd-input__control');
     if (out) {
       // Remember the placeholder the first time it is replaced, so a multiple list can go back to it.
       if (out.classList.contains('dd-select__placeholder') && !out.dataset.ddPlaceholder) out.dataset.ddPlaceholder = out.textContent.trim();
@@ -81,7 +115,6 @@
         out.classList.remove('dd-select__placeholder');
       }
     }
-    const hidden = root.querySelector('input[type="hidden"]');
     if (hidden) { hidden.value = values.join(','); hidden.dispatchEvent(new Event('change', { bubbles: true })); }
     const detail = { value, label, option: opt, values, selected };
     root.dispatchEvent(new CustomEvent('dd-select', { bubbles: true, detail }));
@@ -123,15 +156,12 @@
   document.addEventListener('mousemove', (e) => {
     const opt = e.target.closest?.('[data-dd-select] [role="option"]');
     if (opt && !opt.classList.contains('is-active') && opt.getAttribute('aria-disabled') !== 'true') {
-      const list = opt.closest('[role="listbox"]');
-      list.querySelectorAll('.is-active').forEach((o) => o.classList.remove('is-active'));
-      opt.classList.add('is-active');
-      if (!opt.id) opt.id = `dd-option-${++uid}`;
-      list.setAttribute('aria-activedescendant', opt.id);
+      setActive(opt.closest('[role="listbox"]'), opt, false);
     }
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.defaultPrevented) return;
     const root = e.target.closest?.('[data-dd-select]');
     if (!root) return;
     const { btn, list } = parts(root);

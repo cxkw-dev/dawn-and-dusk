@@ -24,9 +24,21 @@
     }
   });
 
-  const init = () => {
-    document.querySelectorAll('input[data-dd-indeterminate]').forEach((el) => { el.indeterminate = true; });
-    document.querySelectorAll('input[data-dd-check-all]').forEach((el) => syncParent(el.dataset.ddCheckAll));
+  const restore = (controls) => {
+    const groups = new Set();
+    for (const el of controls) {
+      if (el.type !== 'checkbox') continue;
+      if (el.hasAttribute('data-dd-indeterminate')) el.indeterminate = true;
+      if (el.dataset.ddCheckAll) groups.add(el.dataset.ddCheckAll);
+      if (el.dataset.ddCheckIn) groups.add(el.dataset.ddCheckIn);
+    }
+    groups.forEach(syncParent);
   };
+  // Reset restores checked without firing change. A parent can live outside the form its children belong to.
+  document.addEventListener('reset', (e) => {
+    if (!(e.target instanceof HTMLFormElement)) return;
+    setTimeout(() => { if (!e.defaultPrevented) restore(e.target.elements); });
+  });
+  const init = () => restore(document.querySelectorAll('input[data-dd-indeterminate], input[data-dd-check-all]'));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

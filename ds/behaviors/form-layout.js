@@ -120,7 +120,7 @@
 
   document.addEventListener('reset', (e) => {
     const form = e.target;
-    if (!(form instanceof HTMLFormElement) || !form.matches('[data-dd-validate]')) return;
+    if (e.defaultPrevented || !(form instanceof HTMLFormElement) || !form.matches('[data-dd-validate]')) return;
     delete form.dataset.ddChecked;
     [...form.elements].forEach(clear);
   });

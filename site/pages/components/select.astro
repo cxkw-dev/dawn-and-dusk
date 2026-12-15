@@ -141,7 +141,7 @@ const customClosed = `
   </div>
 </div>
 <div class="dd-form__footer">
-  <button class="dd-btn dd-btn--ghost" type="button">Cancel</button>
+  <button class="dd-btn dd-btn--ghost" type="reset">Cancel</button>
   <button class="dd-btn dd-btn--primary" type="submit">Save alert rule</button>
 </div>
 </form>`;
@@ -208,7 +208,7 @@ const toolbar = `
 
   <h2 id="custom">Custom select menu</h2>
   <p>A button that opens a <code>.dd-listbox</code>. Options can carry an icon, a colour swatch, a description and mono metadata; the chosen one shows a check and is copied into the trigger.</p>
-  <Example description="Try it: open Environment and pick with the mouse, or focus Owner and press ↓, type “j”, then Enter. Save shows what was chosen." code={customClosed} />
+  <Example description="Try it: focus Owner and press ↓, type “j”, then Enter. Save shows what was chosen. Cancel restores the original selections." code={customClosed} />
 
   <h3 id="open">Open, with groups and metadata</h3>
   <p>Group labels use the menu’s small caps. Disabled options stay visible so people learn why they can’t pick them.</p>

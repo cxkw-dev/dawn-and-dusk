@@ -75,7 +75,7 @@ Set `aria-invalid="true"` or `disabled` on the `<select>`; the box and the tucke
 
 A button that opens a `.dd-listbox`. Options can carry an icon, a colour swatch, a description and mono metadata; the chosen one shows a check and is copied into the trigger.
 
-Try it: open Environment and pick with the mouse, or focus Owner and press ↓, type “j”, then Enter. Save shows what was chosen.
+Try it: focus Owner and press ↓, type “j”, then Enter. Save shows what was chosen. Cancel restores the original selections.
 
 ```html
 <form class="dd-form" id="se-form" onsubmit="return false">
@@ -126,7 +126,7 @@ Try it: open Environment and pick with the mouse, or focus Owner and press ↓, 
   </div>
 </div>
 <div class="dd-form__footer">
-  <button class="dd-btn dd-btn--ghost" type="button">Cancel</button>
+  <button class="dd-btn dd-btn--ghost" type="reset">Cancel</button>
   <button class="dd-btn dd-btn--primary" type="submit">Save alert rule</button>
 </div>
 </form>

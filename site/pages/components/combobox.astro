@@ -174,6 +174,7 @@ const states = `
   ]} />
 
   <h2 id="behaviour">Behaviour</h2>
+  <p>Resetting the form restores the original selections, chips and hidden value without firing change events. Set <code>readonly</code> on the input to keep the current choices while still allowing focus.</p>
   <p>Add <code>data-dd-combobox</code> (or <code>="multi"</code>) to the wrapper and <code>role="combobox"</code> to the input. The script keeps <code>aria-expanded</code> and <code>aria-activedescendant</code> on the input, writes the values into an optional hidden input (comma-separated) and fires <code>change</code> on it, and fires a bubbling <code>dd-combobox</code> event with <code>{'{ value, values, option }'}</code> (plus <code>created: true</code> for a new value). Options may carry <code>data-keywords</code> to match on more than their label; <code>data-dd-combobox-create</code> on the wrapper allows new values.</p>
   <ClassTable head={['Key', 'What it does']} rows={[
     ['Typing', 'Filters and opens; the first match becomes active.'],
